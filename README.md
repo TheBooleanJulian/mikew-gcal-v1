@@ -1,11 +1,11 @@
 <div align="center">
 
-# Mikew's Performance Schedule Tracker
+# Mikew's Performance Schedule Tracker (v1)
 
 **Automatically scrapes Mikew's busking schedule and syncs it to Google Calendar with Telegram notifications.**
 
 ![Python](https://img.shields.io/badge/-Python-3776AB?logo=python&logoColor=white)
-![License](https://img.shields.io/badge/license-MIT-00D4C8.svg)
+![License](https://img.shields.io/badge/license-AGPLv3%20%2B%20Commercial-00D4C8.svg)
 
 </div>
 
@@ -13,7 +13,7 @@
 
 ## What it does
 
-Scrapes performance listings for Mikew (FattKew The OneBoyBand) from the NAC Busking website and keeps a Google Calendar up to date automatically. New or changed performances trigger a Telegram channel notification, and the whole cycle repeats on a configurable daily schedule — so anyone following the channel always knows where Mikew is performing next without manual updates.
+Scrapes performance listings for Mikew (FattKew The OneBoyBand) from the NAC Busking website and keeps a Google Calendar up to date automatically. New or changed performances trigger a Telegram channel notification, and the whole cycle repeats on a configurable daily schedule — so anyone following the channel always knows where Mikew is performing next without manual updates. This is the first (v1) iteration of the tool; later versions ([mikew-gcal-v2](../mikew-gcal-v2), [mikew-gcal-v3](../mikew-gcal-v3)) rework the scraping and delivery approach independently — see each one's own README for what it actually does.
 
 ## Features
 
@@ -33,6 +33,10 @@ Scrapes performance listings for Mikew (FattKew The OneBoyBand) from the NAC Bus
 | Bot | python-telegram-bot 20.6 |
 | Scheduling | schedule |
 | Config | python-dotenv |
+
+## Screenshots
+
+_Screenshots coming soon._
 
 ## Quick Start
 
@@ -62,7 +66,7 @@ python src/main.py --test-calendar
 | Variable | Required | Description |
 |---|---|---|
 | `GOOGLE_CALENDAR_ID` | Yes | Target calendar ID (e.g. `primary`) |
-| `GOOGLE_CREDENTIALS_FILE` | Yes | Path to Google OAuth credentials JSON |
+| `GOOGLE_CREDENTIALS_FILE` | Yes | Path to Google OAuth credentials JSON (e.g. `credentials.json`) |
 | `GOOGLE_TOKEN_FILE` | Yes | Path where the OAuth token is stored after first auth |
 | `TELEGRAM_BOT_TOKEN` | Yes | Bot token from @BotFather |
 | `TELEGRAM_CHANNEL_ID` | Yes | Channel ID to post notifications to |
@@ -100,11 +104,15 @@ mikew-gcal-v1/
 
 ## Changelog
 
-- **2026-07-17** — Initial release: scraper, Google Calendar integration, Telegram notifications, scheduling, and setup script.
+- **2026-07-18** — Rewrote README with clearer structure and project status; switched project to dual AGPLv3 + commercial licensing
+- **2026-07-17** — Initial release: scraper, Google Calendar integration, Telegram notifications, scheduling, and setup script
 
 ## License
 
-MIT
+This project is dual licensed.
+
+- Community Edition — [GNU Affero General Public License v3 (AGPLv3)](LICENSE). Free to use, modify, and self-host. If you distribute a modified version or run it as a network service, you must make the corresponding source available.
+- Commercial License — for organisations that want to embed, modify, or distribute this software without AGPLv3's obligations. See [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md).
 
 ---
 
