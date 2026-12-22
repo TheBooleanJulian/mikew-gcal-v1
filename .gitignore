@@ -5,3 +5,5 @@ credentials.json
 token.json
 venv/
 .venv/
+# Google Drive / Windows folder metadata, never commit
+desktop.ini
