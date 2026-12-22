@@ -9,6 +9,11 @@
 
 </div>
 
+> **Archived (December 2026).** Superseded by [mikew-gcal-v3](https://github.com/TheBooleanJulian/mikew-gcal-v3). This
+> repository is read-only.
+> **Demo:** [mikew-gcal-v1.thebooleanjulian.dev](https://mikew-gcal-v1.thebooleanjulian.dev). It runs the bot's Telegram
+> message and Calendar event formatting in your browser, on sample performances you can add or remove.
+
 ---
 
 ## What it does
@@ -36,7 +41,21 @@ Scrapes performance listings for Mikew (FattKew The OneBoyBand) from the NAC Bus
 
 ## Screenshots
 
-_Screenshots coming soon._
+The bot had no UI of its own. The archive page ([`site/index.html`](site/index.html)) ports the formatting from
+`src/telegram_bot.py` and `src/calendar_integration.py` to JavaScript and renders what the bot sent:
+
+| New performance alert | Daily summary |
+|---|---|
+| ![Telegram alert](docs/screenshots/01-alert.png) | ![Daily summary](docs/screenshots/02-summary.png) |
+| **Calendar event body** | **Light mode** |
+| ![Calendar event](docs/screenshots/03-calendar-event.png) | ![Light mode](docs/screenshots/04-light.png) |
+
+Two things the page makes visible:
+
+- The alerts were sent with `parse_mode='Markdown'`. In Telegram's legacy Markdown, `**Artist:**` toggles bold on and
+  straight off again, so those labels were never bold.
+- The scraper never matched a performance on the NAC page: [`data/performances.json`](data/performances.json) has an empty
+  list. Working NAC scraping arrived in v2 (Playwright) and v3.
 
 ## Quick Start
 
@@ -87,7 +106,10 @@ mikew-gcal-v1/
 |   `-- scrape_history.json
 |-- docs/
 |   |-- google_calendar_setup.md
-|   `-- telegram_setup.md
+|   |-- telegram_setup.md
+|   `-- alt-apps-script/   # earlier Google Apps Script take on the same job
+|-- site/index.html      # archive demo page (static)
+|-- wrangler.jsonc       # Cloudflare Workers static assets for the archive demo
 |-- setup.py
 |-- requirements.txt
 `-- .env
@@ -104,6 +126,7 @@ mikew-gcal-v1/
 
 ## Changelog
 
+- **2026-12-22**: Added the archive demo page, screenshots and the Apps Script reference copy. Archived.
 - **2026-07-18** — Rewrote README with clearer structure and project status; switched project to dual AGPLv3 + commercial licensing
 - **2026-07-17** — Initial release: scraper, Google Calendar integration, Telegram notifications, scheduling, and setup script
 

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mikew Schedule Tracker v1 · archived demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Julian Unified UI tokens (tbj-brand dist/tokens.css, colour subset) */
+:root {
+  color-scheme: dark light;
+  --font-display: "Chakra Petch", system-ui, sans-serif;
+  --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  --radius-md: 6px; --radius-lg: 10px; --radius-pill: 999px;
+  --bg: #05060d; --surface: #0b0e1a; --surface-raised: #121629; --line: #262d52; --line-strong: #6370b6;
+  --ink: #e8ecff; --ink-muted: #9ca5d4; --ink-faint: #8089bd;
+  --cyan: #00e5ff; --magenta: #ff2bd6; --cyan-ink: #19e6ff; --magenta-ink: #ff6be2;
+  --cyan-tint: rgba(0,229,255,.10); --magenta-tint: rgba(255,43,214,.12); --on-accent: #02101a;
+  --success: #2de2a6; --danger: #ff6482;
+}
+:root[data-theme="light"] {
+  --bg: #f3f5ff; --surface: #ffffff; --surface-raised: #eaeefc; --line: #cdd4f0; --line-strong: #6c76a8;
+  --ink: #0b1030; --ink-muted: #414a78; --ink-faint: #5a6391;
+  --cyan: #00c8e8; --magenta: #f01fc8; --cyan-ink: #00657d; --magenta-ink: #a8008a;
+  --cyan-tint: rgba(0,101,125,.08); --magenta-tint: rgba(168,0,138,.08);
+  --success: #00704f; --danger: #c4003a;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 var(--font-sans); }
+header { padding: 28px 32px 20px; border-bottom: 1px solid var(--line); position: relative; }
+header::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px;
+  background: linear-gradient(90deg, var(--cyan), var(--magenta)); }
+.eyebrow { font: 600 12px var(--font-display); letter-spacing: .14em; text-transform: uppercase; color: var(--magenta-ink); }
+h1 { font: 700 28px/1.2 var(--font-display); margin: 4px 0 6px; }
+h2 { font: 600 14px var(--font-display); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-muted); margin: 0 0 12px; }
+.sub { color: var(--ink-muted); margin: 0; max-width: 70ch; }
+.theme { position: absolute; top: 28px; right: 32px; }
+main { display: grid; grid-template-columns: minmax(300px, 1fr) minmax(340px, 1.25fr); gap: 24px; padding: 24px 32px 40px; }
+@media (max-width: 860px) { main { grid-template-columns: 1fr; } .theme { position: static; margin-top: 12px; } }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 18px; }
+.panel + .panel { margin-top: 24px; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; border-radius: var(--radius-md); border: 1px solid var(--line-strong); background: transparent; padding: 6px 12px; }
+button:hover { border-color: var(--cyan-ink); color: var(--cyan-ink); }
+button.primary { background: var(--cyan); border-color: var(--cyan); color: var(--on-accent); font-weight: 600; }
+button.primary:hover { color: var(--on-accent); filter: brightness(1.08); }
+:focus-visible { outline: 2px solid var(--cyan-ink); outline-offset: 2px; }
+.perf { display: flex; gap: 12px; align-items: center; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius-md);
+  margin-bottom: 8px; cursor: pointer; background: var(--surface-raised); }
+.perf[aria-selected="true"] { border-color: var(--cyan-ink); background: var(--cyan-tint); }
+.perf .when { font: 500 13px var(--font-mono); color: var(--cyan-ink); min-width: 112px; }
+.perf .where { flex: 1; }
+.perf .x { border: 0; padding: 2px 6px; color: var(--ink-faint); }
+form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+form label { display: grid; gap: 4px; font-size: 12px; color: var(--ink-muted); }
+form .wide { grid-column: 1 / -1; }
+input { background: var(--bg); border: 1px solid var(--line-strong); border-radius: var(--radius-md); padding: 7px 9px; }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+.tabs button { border: 0; border-radius: 0; padding: 8px 12px; color: var(--ink-muted); font: 600 13px var(--font-display); letter-spacing: .06em; }
+.tabs button[aria-selected="true"] { color: var(--ink); border-bottom: 2px solid; border-image: linear-gradient(90deg, var(--cyan), var(--magenta)) 1; }
+.chat { background: var(--surface-raised); border-radius: var(--radius-lg); padding: 16px; min-height: 220px; }
+.bubble { background: var(--surface); border: 1px solid var(--line); border-radius: 12px 12px 12px 4px; padding: 10px 14px; max-width: 420px;
+  white-space: pre-wrap; }
+.bubble .from { font: 600 13px var(--font-display); color: var(--magenta-ink); margin-bottom: 4px; }
+.bubble .time { text-align: right; font: 11px var(--font-mono); color: var(--ink-faint); margin-top: 4px; }
+pre { font: 13px/1.55 var(--font-mono); background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 14px; overflow: auto; margin: 0; }
+.note { font-size: 13px; color: var(--ink-faint); margin: 12px 0 0; }
+.badge { display: inline-block; font: 500 11px var(--font-mono); padding: 2px 8px; border-radius: var(--radius-pill); border: 1px solid var(--line-strong); color: var(--ink-muted); }
+footer { padding: 0 32px 32px; color: var(--ink-faint); font-size: 13px; }
+a { color: var(--cyan-ink); }
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">Archived · v1 · superseded by mikew-gcal-v3</div>
+  <h1>Mikew Schedule Tracker</h1>
+  <p class="sub">The bot scraped a busker's NAC schedule, added each slot to Google Calendar and announced it on Telegram.
+    This page runs the bot's own message and event formatting in your browser, on sample data you can edit.</p>
+  <button class="theme" id="theme" type="button">Light mode</button>
+</header>
+
+<main>
+  <section>
+    <div class="panel">
+      <h2>Scraped performances <span class="badge">sample data</span></h2>
+      <div id="list" role="listbox" aria-label="Performances"></div>
+      <form id="add">
+        <label class="wide">Location <input name="location" required placeholder="e.g. Bugis Street"></label>
+        <label>Date <input name="date" type="date" required></label>
+        <label>Start <input name="start" type="time" required value="19:00"></label>
+        <label>End <input name="end" type="time" required value="21:00"></label>
+        <label style="align-self:end"><button class="primary" type="submit">Add performance</button></label>
+      </form>
+    </div>
+    <div class="panel">
+      <h2>Scheduler</h2>
+      <p class="sub" style="font-size:14px">Every <span class="badge">REFRESH_INTERVAL_HOURS</span> the bot scraped the profile page,
+        diffed it against <code>data/performances.json</code>, created a Calendar event and sent an alert for each new slot,
+        then posted a daily summary.</p>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-tab="alert">New performance alert</button>
+      <button role="tab" aria-selected="false" data-tab="summary">Daily summary</button>
+      <button role="tab" aria-selected="false" data-tab="event">Calendar event</button>
+    </div>
+    <div id="out"></div>
+    <p class="note" id="note"></p>
+  </section>
+</main>
+
+<footer>Source: <a href="https://github.com/TheBooleanJulian/mikew-gcal-v1">TheBooleanJulian/mikew-gcal-v1</a> ·
+  nothing here contacts Telegram, Google or NAC.</footer>
+
+<script>
+const BUSKER = 'Mikew (FattKew The OneBoyBand)';
+const KEY = 'mikew-v1-demo';
+const day = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+const SAMPLE = [
+  { date: day(1), start: '19:00', end: '21:00', location: 'Bugis Street' },
+  { date: day(3), start: '18:30', end: '20:30', location: 'Orchard Road (outside ION Orchard)' },
+  { date: day(6), start: '20:00', end: '22:00', location: 'Clarke Quay' },
+];
+let perfs = JSON.parse(localStorage.getItem(KEY) || 'null') || SAMPLE;
+let selected = 0, tab = 'alert';
+const save = () => localStorage.setItem(KEY, JSON.stringify(perfs));
+const esc = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+
+// Same strings as src/telegram_bot.py
+const fmtDate = (iso) => new Date(iso + 'T00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+const fmtTime = (t) => { const [h, m] = t.split(':').map(Number); return `${(h % 12) || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`; };
+const alertText = (p) =>
+  `🎵 *NEW PERFORMANCE ALERT* 🎵\n\n**Artist:** ${BUSKER}\n**Date:** ${fmtDate(p.date)}\n` +
+  `**Time:** ${fmtTime(p.start)} - ${fmtTime(p.end)}\n**Location:** ${p.location}\n\nCome enjoy some amazing music! 🎤🎸`;
+const summaryText = (list) => {
+  let m = '📅 *Daily Performance Summary*\n\n';
+  if (!list.length) return m + 'No upcoming performances scheduled for today.';
+  m += `Found ${list.length} upcoming performance(s):\n\n`;
+  list.forEach((p, i) => { m += `${i + 1}. *${fmtDate(p.date)}* at ${fmtTime(p.start)}\n   Location: ${p.location}\n\n`; });
+  return m.trimEnd();
+};
+// Same body as CalendarManager.create_event in src/calendar_integration.py
+const eventBody = (p) => ({
+  summary: `${BUSKER} Performance`,
+  location: p.location,
+  description: `Mikew's performance at ${p.location}`,
+  start: { dateTime: `${p.date}T${p.start}:00`, timeZone: 'Asia/Singapore' },
+  end: { dateTime: `${p.date}T${p.end}:00`, timeZone: 'Asia/Singapore' },
+  reminders: { useDefault: false, overrides: [{ method: 'email', minutes: 1440 }, { method: 'popup', minutes: 30 }] },
+});
+
+// Telegram legacy Markdown: each * toggles bold, so "**Artist:**" renders as plain text.
+const tgMarkdown = (text) => {
+  let bold = false;
+  return esc(text).split('*').map((part, i) => {
+    if (i > 0) bold = !bold;
+    return bold && part ? `<strong>${part}</strong>` : part;
+  }).join('');
+};
+const bubble = (text) => `<div class="chat"><div class="bubble"><div class="from">Mikew Schedule Bot</div>${tgMarkdown(text)}` +
+  `<div class="time">${new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</div></div></div>`;
+
+function render() {
+  perfs.sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
+  selected = Math.min(selected, perfs.length - 1);
+  document.getElementById('list').innerHTML = perfs.map((p, i) => `
+    <div class="perf" role="option" aria-selected="${i === selected}" data-i="${i}">
+      <span class="when">${fmtDate(p.date)}<br>${p.start}–${p.end}</span>
+      <span class="where">${esc(p.location)}</span>
+      <button class="x" type="button" data-del="${i}" aria-label="Remove">✕</button>
+    </div>`).join('') || '<p class="note">No performances. Add one below.</p>';
+  document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-selected', b.dataset.tab === tab));
+  const p = perfs[selected];
+  const out = document.getElementById('out'), note = document.getElementById('note');
+  if (tab === 'alert') {
+    out.innerHTML = p ? bubble(alertText(p)) : '<p class="note">Select a performance.</p>';
+    note.textContent = 'Sent with parse_mode="Markdown". The **double asterisks** cancel out in Telegram\'s legacy Markdown, so the labels were never bold.';
+  } else if (tab === 'summary') {
+    out.innerHTML = bubble(summaryText(perfs));
+    note.textContent = 'Posted after each refresh, listing every upcoming slot.';
+  } else {
+    out.innerHTML = p ? `<pre>${esc(JSON.stringify(eventBody(p), null, 2))}</pre>` : '<p class="note">Select a performance.</p>';
+    note.textContent = 'Body passed to events().insert() on the configured calendar.';
+  }
+}
+
+document.getElementById('list').addEventListener('click', (e) => {
+  const del = e.target.closest('[data-del]');
+  if (del) { perfs.splice(+del.dataset.del, 1); save(); return render(); }
+  const row = e.target.closest('[data-i]');
+  if (row) { selected = +row.dataset.i; render(); }
+});
+document.querySelector('.tabs').addEventListener('click', (e) => { if (e.target.dataset.tab) { tab = e.target.dataset.tab; render(); } });
+document.getElementById('add').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  const p = { location: f.get('location').trim(), date: f.get('date'), start: f.get('start'), end: f.get('end') };
+  perfs.push(p); save(); render();
+  selected = perfs.indexOf(p); tab = 'alert'; render();
+  e.target.reset(); e.target.start.value = '19:00'; e.target.end.value = '21:00';
+});
+
+const root = document.documentElement, themeBtn = document.getElementById('theme');
+const setTheme = (t) => { root.dataset.theme = t; themeBtn.textContent = t === 'dark' ? 'Light mode' : 'Dark mode'; };
+setTheme(localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'));
+themeBtn.addEventListener('click', () => { const t = root.dataset.theme === 'dark' ? 'light' : 'dark'; localStorage.setItem('theme', t); setTheme(t); });
+render();
+</script>
+</body>
+</html>
